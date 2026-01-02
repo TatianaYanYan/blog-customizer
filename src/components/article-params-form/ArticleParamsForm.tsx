@@ -29,12 +29,12 @@ export const ArticleParamsForm = ({
 	articleState,
 	setArticleState,
 }: ArticleParamsFormProps) => {
-	const [isOpen, setIsOpen] = useState(false);
+	const [isFormOpen, setIsFormOpen] = useState(false);
 	const [formState, setFormState] = useState<ArticleStateType>(articleState);
 	const sidebarRef = useRef<HTMLElement>(null);
 
 	const handleToggle = () => {
-		setIsOpen((prev) => !prev);
+		setIsFormOpen((prev) => !prev);
 	};
 
 	const handleFormChange =
@@ -50,17 +50,19 @@ export const ArticleParamsForm = ({
 	const handleSubmit = (event: React.FormEvent) => {
 		event.preventDefault();
 		setArticleState(formState);
-		setIsOpen(false);
+		setIsFormOpen(false);
 	};
 
 	useEffect(() => {
-		const handleClickOutside = (event: MouseEvent) => {
-			if (!isOpen) return;
+		if (!isFormOpen) {
+			return;
+		}
 
+		const handleClickOutside = (event: MouseEvent) => {
 			const target = event.target as Node;
 
 			if (sidebarRef.current && !sidebarRef.current.contains(target)) {
-				setIsOpen(false);
+				setIsFormOpen(false);
 			}
 		};
 
@@ -69,17 +71,17 @@ export const ArticleParamsForm = ({
 		return () => {
 			document.removeEventListener('mousedown', handleClickOutside);
 		};
-	}, [isOpen]);
+	}, [isFormOpen]);
 
 	return (
 		<>
 			<div>
-				<ArrowButton isOpen={isOpen} onClick={handleToggle} />
+				<ArrowButton isFormOpen={isFormOpen} onClick={handleToggle} />
 			</div>
 			<aside
 				ref={sidebarRef}
 				className={clsx(styles.container, {
-					[styles.container_open]: isOpen,
+					[styles.container_open]: isFormOpen,
 				})}>
 				<form
 					className={styles.form}
